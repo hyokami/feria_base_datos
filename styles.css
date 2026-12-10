@@ -353,3 +353,23 @@ body {
     font-weight: 700;
     color: var(--gold);
 }
+
+/* Grammys: votación en vivo */
+.muted { color: var(--text-muted); font-weight: 400; }
+.panel-box .nominees-list { margin-top: 0.75rem; gap: 0.6rem; }
+.g-nom { position: relative; overflow: hidden; cursor: pointer; padding: 0; }
+.g-nom input { position: absolute; opacity: 0; }
+.g-bar {
+    position: absolute; inset: 0 auto 0 0; width: 0;
+    background: linear-gradient(90deg, rgba(168, 85, 247, .35), rgba(168, 85, 247, .7));
+    transition: width .8s cubic-bezier(.2, .8, .2, 1);
+}
+.g-nom.lider .g-bar { background: linear-gradient(90deg, rgba(245, 158, 11, .3), rgba(245, 158, 11, .65)); }
+.g-info, .g-prob { position: relative; padding: 0.9rem 1.1rem; }
+.g-info p { color: var(--text-muted); font-size: 0.85rem; }
+.g-nom:has(input:checked) { outline: 2px solid var(--text-main); }
+.g-nom:has(input:focus-visible) { outline: 3px solid var(--gold); }
+.g-nom.mio { border-color: var(--green); }
+.g-nom input:disabled ~ .g-info { opacity: .9; }
+.btn-primary:disabled { opacity: .45; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .g-bar { transition: none; } }

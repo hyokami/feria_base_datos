@@ -120,7 +120,7 @@
             <div class="gacha-layout">
                 <!-- Panel Izquierdo: Transparencia -->
                 <div class="panel-box">
-                    <h3>Tasas de Probabilidad[cite: 3]</h3>
+                    <h3>Tasas de Probabilidad</h3>
                     <ul class="rates-list">
                         <li><span class="dot comun"></span> Común (60%)</li>
                         <li><span class="dot especial"></span> Especial (25%)</li>
@@ -152,39 +152,16 @@
         <section id="grammy" class="view">
             <div class="section-header">
                 <div>
-                    <h2>Predicción Latin Grammy</h2>
-                    <p>Inferencia Bayesiana basada en historial de la Academia y streaming[cite: 7, 9].</p>
+                    <h2>Predicción Latin Grammy 2026</h2>
+                    <p>Cada voto de la feria actualiza la probabilidad de ganar de los nominados.</p>
                 </div>
-                <div class="controls">
-                    <select id="categoriaGrammy" class="input-select">
-                        <option value="album">Álbum del Año (2026)</option>
-                        <option value="cancion">Canción del Año (2026)</option>
-                    </select>
-                </div>
+                <div class="pity-badge" id="grammyPersonas">0 personas han votado</div>
             </div>
 
-            <div class="nominees-list">
-                <div class="nominee-card">
-                    <div class="nominee-info">
-                        <h4>Artista Nominado A — "Obra Ejemplo 1"</h4>
-                        <p>Prob. Clásica: 25% | Streaming Top: Sí</p>
-                    </div>
-                    <div class="nominee-prob">
-                        <span class="prob-value">42.5%</span>
-                        <button class="btn-secondary" onclick="votarGrammy('Artista Nominado A')">Elegir</button>
-                    </div>
-                </div>
+            <div id="grammyCategorias"></div>
 
-                <div class="nominee-card">
-                    <div class="nominee-info">
-                        <h4>Artista Nominado B — "Obra Ejemplo 2"</h4>
-                        <p>Prob. Clásica: 25% | Crítica Especializada: Alta</p>
-                    </div>
-                    <div class="nominee-prob">
-                        <span class="prob-value">31.0%</span>
-                        <button class="btn-secondary" onclick="votarGrammy('Artista Nominado B')">Elegir</button>
-                    </div>
-                </div>
+            <div class="predict-row">
+                <button class="btn-primary" id="btnVotarGrammy" onclick="enviarVotosGrammy()" disabled>Enviar mis votos</button>
             </div>
             <p id="msgGrammy" class="feedback-msg"></p>
         </section>

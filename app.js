@@ -24,7 +24,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   try {
     const res = await fetch(`${API_CHAMPIONS}/equipos`);
     if (!res.ok) return;
-    const equipos = await res.json();
+    const equipos = (await res.json()).equipos;
 
     selectEquipo.innerHTML = "";
     equipos.forEach(eq => {
@@ -158,9 +158,112 @@ function abrirCofreDemo() {
   }, 600);
 }
 
-// --- DEMO VISUAL LATIN GRAMMY (Luego se conecta a /api/latingrammy/predecir) ---
-function votarGrammy(artista) {
-  const alias = document.getElementById('aliasInput').value || 'Visitante';
-  document.getElementById('msgGrammy').textContent = 
-    `✓ ${alias} apostó por ${artista}. Comparando con el Teorema de Bayes...`;
+// --- LATIN GRAMMY (FastAPI + SQLite, puerto 8002) ---
+const API_GRAMMYS = "http://127.0.0.1:8002/api/grammys";
+let grammyEstado = null;
+let grammyElegidos = {};   // {categoria: id_nominado} aún sin enviar
+let grammyMios = {};       // votos ya guardados del apodo actual
+
+const escGrammy = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const aliasGrammy = () => document.getElementById("aliasInput").value.trim();
+
+async function cargarGrammy() {
+  try {
+    const res = await fetch(`${API_GRAMMYS}/estado`);
+    grammyEstado = await res.json();
+    pintarGrammy();
+  } catch (e) {
+    document.getElementById("msgGrammy").textContent =
+      "⚠️ No se pudo conectar con la API de Grammys (uvicorn main:app --port 8002).";
+  }
 }
+
+async function cargarMisVotosGrammy() {
+  grammyMios = {};
+  const a = aliasGrammy();
+  if (a) {
+    try {
+      grammyMios = (await (await fetch(`${API_GRAMMYS}/jugador/${encodeURIComponent(a)}`)).json()).votos;
+    } catch (e) { /* servidor apagado */ }
+  }
+  pintarGrammy();
+}
+
+function pintarGrammy() {
+  if (!grammyEstado) return;
+  const n = grammyEstado.personas;
+  document.getElementById("grammyPersonas").textContent = `${n} persona${n === 1 ? "" : "s"} han votado`;
+
+  document.getElementById("grammyCategorias").innerHTML = grammyEstado.categorias.map(c => {
+    const bloqueada = grammyMios[c.clave] !== undefined;
+    const max = Math.max(...c.nominados.map(x => x.prob_ganar));
+    const orden = [...c.nominados].sort((a, b) => b.prob_ganar - a.prob_ganar || a.id - b.id);
+    return `<div class="panel-box">
+      <h3>${escGrammy(c.nombre)} <small class="muted">(${c.total_votos} voto${c.total_votos === 1 ? "" : "s"})</small></h3>
+      <p class="muted">${escGrammy(c.pregunta)}${bloqueada ? " — ya votaste aquí" : ""}</p>
+      <div class="nominees-list">
+        ${orden.map(x => `
+          <label class="nominee-card g-nom ${x.prob_ganar === max && max > 0 ? "lider" : ""} ${grammyMios[c.clave] === x.id ? "mio" : ""}">
+            <input type="radio" name="g-${c.clave}" value="${x.id}" data-cat="${c.clave}"
+                   ${grammyElegidos[c.clave] === x.id ? "checked" : ""} ${bloqueada ? "disabled" : ""}>
+            <div class="g-bar" style="width:${x.prob_ganar}%"></div>
+            <div class="nominee-info g-info">
+              <h4>${escGrammy(x.artista)}</h4>
+              <p>${escGrammy(x.obra)} · ${x.votos} voto${x.votos === 1 ? "" : "s"}${grammyMios[c.clave] === x.id ? " · tu voto" : ""}</p>
+            </div>
+            <div class="nominee-prob g-prob"><span class="prob-value">${x.prob_ganar.toFixed(1)}%</span></div>
+          </label>`).join("")}
+      </div></div>`;
+  }).join("");
+  validarGrammy();
+}
+
+function validarGrammy() {
+  document.getElementById("btnVotarGrammy").disabled = !aliasGrammy() || Object.keys(grammyElegidos).length === 0;
+}
+
+async function enviarVotosGrammy() {
+  const alias = aliasGrammy();
+  const msg = document.getElementById("msgGrammy");
+  const antes = JSON.parse(JSON.stringify(grammyEstado));
+  try {
+    const res = await fetch(`${API_GRAMMYS}/votar`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ alias, votos: grammyElegidos })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      msg.style.color = "#fca5a5";
+      msg.textContent = "⚠️ " + (typeof data.detail === "string" ? data.detail : data.detail?.[0]?.msg || "Error al votar");
+      return;
+    }
+    const enviados = grammyElegidos;
+    grammyElegidos = {};
+    await cargarGrammy();
+    await cargarMisVotosGrammy();
+    const cambios = Object.entries(enviados).map(([cat, id]) => {
+      const a = antes.categorias.find(c => c.clave === cat).nominados.find(x => x.id === id);
+      const b = grammyEstado.categorias.find(c => c.clave === cat).nominados.find(x => x.id === id);
+      return `${b.artista}: ${a.prob_ganar.toFixed(1)}% → ${b.prob_ganar.toFixed(1)}%`;
+    });
+    msg.style.color = "";
+    msg.textContent = `✓ ¡Voto registrado, ${alias}! ${cambios.join(" · ")}`;
+  } catch (e) {
+    msg.textContent = "⚠️ No se pudo conectar con la API de Grammys.";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("grammyCategorias").addEventListener("change", e => {
+    if (e.target.dataset.cat) { grammyElegidos[e.target.dataset.cat] = +e.target.value; validarGrammy(); }
+  });
+  const alias = document.getElementById("aliasInput");
+  alias.addEventListener("input", validarGrammy);
+  alias.addEventListener("change", cargarMisVotosGrammy);
+  cargarGrammy().then(cargarMisVotosGrammy);
+  // refresco en vivo solo mientras se ve la pestaña de Grammy
+  setInterval(() => {
+    if (document.getElementById("grammy").classList.contains("active")) cargarGrammy();
+  }, 5000);
+});
