@@ -1,0 +1,44 @@
+        <!-- SECCIÓN 3: SISTEMA GACHAPÓN DE COFRES -->
+        <section id="gachapon" class="view">
+            <div class="section-header">
+                <div>
+                    <h2>Sistema Gachapón de Cofres</h2>
+                    <p>Elige un cofre y descubre qué gelatina te toca. Una tirada por persona, con inventario limitado y garantía Legendaria.</p>
+                </div>
+                <div class="pity-badge">
+                    Garantía Legendaria: <strong id="pityCount">0 / 20</strong> tiradas
+                </div>
+            </div>
+
+            <div class="gacha-layout">
+                <!-- Panel Izquierdo: Tasas e inventario -->
+                <div class="panel-box">
+                    <h3>Probabilidades e inventario</h3>
+                    <p class="sub-text">Si una rareza se agota, las probabilidades de las demás se reajustan.</p>
+                    <ul id="listaRarezas" class="rates-list">
+                        <li>Conectando con el servidor...</li>
+                    </ul>
+                    <p class="sub-text">Gelatinas restantes: <strong id="gelatinasRestantes">-</strong></p>
+                </div>
+
+                <!-- Panel Central: Cofres -->
+                <div class="panel-box center-box">
+                    <div class="chests-row">
+                        <button class="chest-btn" onclick="abrirCofre(this)" aria-label="Cofre 1">📦</button>
+                        <button class="chest-btn" onclick="abrirCofre(this)" aria-label="Cofre 2">📦</button>
+                        <button class="chest-btn" onclick="abrirCofre(this)" aria-label="Cofre 3">📦</button>
+                    </div>
+                    <p id="premioTexto" class="reward-text">Escribe tu apodo arriba y elige un cofre</p>
+                    <p class="sub-text">Solo puedes abrir <strong>un</strong> cofre.</p>
+                    <p id="msgGacha" class="feedback-msg"></p>
+                </div>
+
+                <!-- Panel Derecho: Historial -->
+                <div class="panel-box">
+                    <h3>Últimos Premios</h3>
+                    <ul id="historialGacha" class="history-list">
+                        <li>Aún nadie ha abierto un cofre.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
