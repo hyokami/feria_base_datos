@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feria Interactiva — Champions, Gachapón y Latin Grammy</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="bloqueado-ingreso">
+    <header class="navbar">
+        <div class="logo">Datos del Futuro</div>
+        <div class="user-badge">
+            <span class="user-pill" id="userStatus">Sin username</span>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- PASO 1: Ingreso de Username -->
+        <section id="ingreso" class="view active">
+            <div class="onboarding-wrap">
+                <div class="onboarding-card">
+                    <span class="onboarding-tag">Paso 1 de 2 · Bienvenida</span>
+                    <h1>¡Bienvenido a la Feria Interactiva!</h1>
+                    <p class="onboarding-desc">
+                        Escribe tu username para registrar tus predicciones, abrir cofres y votar en los Latin Grammy.
+                    </p>
+
+                    <div class="alias-box">
+                        <label for="aliasInput" class="alias-label">Ingresa tu username</label>
+                        <div class="alias-input-group">
+                            <input type="text" id="aliasInput" class="alias-hero-input"
+                                placeholder="Ej. Jeremi, Crack99, Melómano..." maxlength="30" autocomplete="off">
+                            <button id="btnEntrarFeria" class="btn-primary btn-entrar" type="button">
+                                Entrar al Simulador
+                            </button>
+                        </div>
+                        <div class="alias-meta">
+                            <span id="aliasHint" class="alias-hint">Escribe al menos 2 caracteres para continuar.</span>
+                            <span id="aliasCount" class="alias-count">0/30</span>
+                        </div>
+                    </div>
+
+                    <div class="alias-presets">
+                        <span class="presets-label">O elige un username rápido:</span>
+                        <button type="button" class="chip-btn" data-alias="Crack99">Crack99</button>
+                        <button type="button" class="chip-btn" data-alias="GachaMaster">GachaMaster</button>
+                        <button type="button" class="chip-btn" data-alias="Melómano">Melómano</button>
+                        <button type="button" class="chip-btn" data-alias="Campeón">Campeón</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PASO 2: Hub Principal de Módulos -->
+        <section id="hub" class="view">
+            <div class="hero">
+                <div class="hero-player-bar">
+                    <span>Jugador activo: <strong id="hubAliasName">Visitante</strong></span>
+                    <button type="button" id="btnCambiarAlias" class="btn-link">Cambiar apodo</button>
+                </div>
+                <h1>Elige tu experiencia interactiva</h1>
+                <p>Simula eliminatorias de Champions, pon a prueba tu suerte en el Gachapón y vota por tus favoritos del
+                    Latin Grammy.</p>
+                <div class="hero-team-action">
+                    <button type="button" class="btn-team-trigger" onclick="irA('equipo')">
+                        👥 Equipo del Proyecto
+                    </button>
+                </div>
+            </div>
+
+            <div class="cards-grid">
+                <article class="card card-champions">
+                    <div>
+                        <span class="tag">Deportes · Eliminatorias</span>
+                        <h2>UEFA Champions</h2>
+                        <p>Simula llaves, revisa probabilidades de avance y conoce al campeón con su cuadro completo.
+                        </p>
+                    </div>
+                    <button class="btn-primary" type="button" onclick="irA('champions')">Entrar a Champions</button>
+                </article>
+
+                <article class="card card-gachapon">
+                    <div>
+                        <span class="tag">Suerte · Cofres y Rarezas</span>
+                        <h2>Cofre Gachapón</h2>
+                        <p>Elige un cofre, descubre recompensas según su rareza y sigue tu racha hacia la garantía
+                            legendaria.</p>
+                    </div>
+                    <button class="btn-primary" type="button" onclick="irA('gachapon')">Entrar a Gachapón</button>
+                </article>
+
+                <article class="card card-grammy">
+                    <div>
+                        <span class="tag">Música · Votación</span>
+                        <h2>Latin Grammy</h2>
+                        <p>Consulta los nominados por categoría, revisa las probabilidades y emite tu predicción.</p>
+                    </div>
+                    <button class="btn-primary" type="button" onclick="irA('grammys')">Entrar a Grammy</button>
+                </article>
+            </div>
+        </section>
+
+        <!-- MÓDULO 1: CHAMPIONS -->
+        <section id="champions" class="view">
+            <div class="module-switcher">
+                <button type="button" class="btn-secondary module-back-btn" onclick="irA('hub')">← Volver al
+                    Hub</button>
+                <div class="module-jump-group">
+                    <span class="module-jump-label">Ir a otro módulo:</span>
+                    <button type="button" class="module-jump-btn" onclick="irA('gachapon')">Cofre Gachapón</button>
+                    <button type="button" class="module-jump-btn" onclick="irA('grammys')">Latin Grammy</button>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <div>
+                    <h2>Simulador UEFA Champions</h2>
+                    <p>Elige la temporada, simula el cuadro o haz clic en una llave para fijar un favorito.</p>
+                </div>
+                <div class="controls">
+                    <select id="temporadaSelect" class="input-select">
+                        <option value="2027">Temporada 2027</option>
+                        <option value="2028">Temporada 2028</option>
+                    </select>
+                    <button id="btnSimularChampions" class="btn-primary" type="button">Simular Cuadro</button>
+                </div>
+            </div>
+
+            <div class="panel-box">
+                <h3>Cuadro de Eliminatorias</h3>
+                <div id="bracketResultado"></div>
+            </div>
+
+            <div class="panel-box">
+                <h3>Tu Predicción de Campeón</h3>
+                <p class="muted">Selecciona el equipo que crees que levantará la orejona y guarda tu predicción.</p>
+                <div class="predict-row">
+                    <select id="equipoUsuario" class="input-select">
+                        <option value="1">Real Madrid</option>
+                        <option value="2">Manchester City</option>
+                        <option value="3">Bayern Múnich</option>
+                        <option value="4">Arsenal</option>
+                    </select>
+                    <button id="btnGuardarPredChampions" class="btn-primary" type="button">Guardar Predicción</button>
+                </div>
+                <p id="msgChampions" class="feedback-msg"></p>
+            </div>
+        </section>
+
+        <!-- MÓDULO 2: GACHAPÓN -->
+        <section id="gachapon" class="view">
+            <div class="module-switcher">
+                <button type="button" class="btn-secondary module-back-btn" onclick="irA('hub')">← Volver al
+                    Hub</button>
+                <div class="module-jump-group">
+                    <span class="module-jump-label">Ir a otro módulo:</span>
+                    <button type="button" class="module-jump-btn" onclick="irA('champions')">UEFA Champions</button>
+                    <button type="button" class="module-jump-btn" onclick="irA('grammys')">Latin Grammy</button>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <div>
+                    <span class="gacha-jp-tag">✦ GACHA-PON · CAPSULE ARCADE ✦</span>
+                    <h2>Cofre Gachapón</h2>
+                    <p>Selecciona uno de los cofres para revelar tu premio.</p>
+                </div>
+                <div class="pity-box">
+                    <div class="pity-badge">
+                        <span>Garantía</span>
+                        <span id="pityTexto">0 / 20</span>
+                    </div>
+                    <div class="pity-track">
+                        <span id="pityFill" class="pity-fill"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="gacha-layout">
+                <div class="panel-box">
+                    <h3>Probabilidades</h3>
+                    <ul id="listaProbabilidades" class="rates-list"></ul>
+                </div>
+
+                <div class="panel-box gacha-stage" id="gachaStage">
+                    <div id="stageFlash" class="stage-flash"></div>
+                    <div id="particlesLayer" class="particles-layer"></div>
+
+                    <div id="chestsRow" class="chests-row">
+                        <button type="button" class="chest-btn" data-chest="1" style="--delay: 0s;">
+                            <svg class="chest-svg" viewBox="0 0 120 100" aria-hidden="true">
+                                <g class="chest-lid">
+                                    <rect x="18" y="18" width="84" height="36" rx="12" fill="#7c3aed" stroke="#e9d5ff"
+                                        stroke-width="3" />
+                                    <rect x="52" y="18" width="16" height="36" fill="#fbbf24" />
+                                </g>
+                                <rect x="20" y="50" width="80" height="38" rx="10" fill="#4c1d95" stroke="#ddd6fe"
+                                    stroke-width="3" />
+                                <rect x="52" y="50" width="16" height="38" fill="#fbbf24" />
+                                <circle cx="60" cy="54" r="7" fill="#fef08a" stroke="#92400e" stroke-width="2" />
+                            </svg>
+                            <span class="chest-label">Cofre 1</span>
+                        </button>
+
+                        <button type="button" class="chest-btn" data-chest="2" style="--delay: 0.25s;">
+                            <svg class="chest-svg" viewBox="0 0 120 100" aria-hidden="true">
+                                <g class="chest-lid">
+                                    <rect x="18" y="18" width="84" height="36" rx="12" fill="#2563eb" stroke="#bfdbfe"
+                                        stroke-width="3" />
+                                    <rect x="52" y="18" width="16" height="36" fill="#fbbf24" />
+                                </g>
+                                <rect x="20" y="50" width="80" height="38" rx="10" fill="#1e3a8a" stroke="#dbeafe"
+                                    stroke-width="3" />
+                                <rect x="52" y="50" width="16" height="38" fill="#fbbf24" />
+                                <circle cx="60" cy="54" r="7" fill="#fef08a" stroke="#92400e" stroke-width="2" />
+                            </svg>
+                            <span class="chest-label">Cofre 2</span>
+                        </button>
+
+                        <button type="button" class="chest-btn" data-chest="3" style="--delay: 0.5s;">
+                            <svg class="chest-svg" viewBox="0 0 120 100" aria-hidden="true">
+                                <g class="chest-lid">
+                                    <rect x="18" y="18" width="84" height="36" rx="12" fill="#db2777" stroke="#fbcfe8"
+                                        stroke-width="3" />
+                                    <rect x="52" y="18" width="16" height="36" fill="#fbbf24" />
+                                </g>
+                                <rect x="20" y="50" width="80" height="38" rx="10" fill="#831843" stroke="#fce7f3"
+                                    stroke-width="3" />
+                                <rect x="52" y="50" width="16" height="38" fill="#fbbf24" />
+                                <circle cx="60" cy="54" r="7" fill="#fef08a" stroke="#92400e" stroke-width="2" />
+                            </svg>
+                            <span class="chest-label">Cofre 3</span>
+                        </button>
+                    </div>
+
+                    <div id="resultadoGacha" class="reward-text">Elige un cofre para abrirlo</div>
+                    <p id="intentosGacha" class="sub-text">Intentos disponibles: —</p>
+                    <p id="msgGacha" class="feedback-msg"></p>
+                </div>
+
+                <div class="panel-box">
+                    <h3>Historial Reciente</h3>
+                    <ul id="historialGacha" class="history-list"></ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- MÓDULO 3: LATIN GRAMMY -->
+        <section id="grammys" class="view">
+            <div class="module-switcher">
+                <button type="button" class="btn-secondary module-back-btn" onclick="irA('hub')">← Volver al
+                    Hub</button>
+                <div class="module-jump-group">
+                    <span class="module-jump-label">Ir a otro módulo:</span>
+                    <button type="button" class="module-jump-btn" onclick="irA('champions')">UEFA Champions</button>
+                    <button type="button" class="module-jump-btn" onclick="irA('gachapon')">Cofre Gachapón</button>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <div>
+                    <h2>Predicciones Latin Grammy</h2>
+                    <p>Avanza categoría por categoría, revisa las probabilidades y confirma tu voto al final.</p>
+                </div>
+                <div id="grammyStepIndicator" class="grammy-step-indicator">Paso 1 de 3</div>
+            </div>
+
+            <div class="panel-box grammy-wizard-box">
+                <form id="formVotoGrammy">
+                    <div id="grammyPasoContenedor" class="grammy-step-stage"></div>
+                </form>
+                <p id="msgVotoGrammy" class="feedback-msg"></p>
+            </div>
+        </section>
+
+        <!-- SECCIÓN INDEPENDIENTE: EQUIPO DEL PROYECTO -->
+        <section id="equipo" class="view">
+            <div class="module-switcher">
+                <button type="button" class="btn-secondary module-back-btn" onclick="irA('hub')">← Volver al
+                    Hub</button>
+            </div>
+
+            <div class="section-header">
+                <div>
+                    <h2>Equipo del Proyecto</h2>
+                    <p>Integrantes que desarrollaron, diseñaron y modelaron la Feria Interactiva 3 en 1.</p>
+                </div>
+            </div>
+
+            <div class="team-grid">
+                <article class="team-card">
+                    <div class="team-photo-wrap">
+                        <img src="img/compañeros/issac.jpeg" alt="Foto de Isaac Mayorga">
+                    </div>
+                    <div class="team-info">
+                        <span class="team-role">Programador · Developer Gachapon</span>
+                        <h3>Isaac Mayorga</h3>
+                        <p>Participó en la programación y lógica del módulo de Gachapón.</p>
+                    </div>
+                </article>
+
+                <article class="team-card">
+                    <div class="team-photo-wrap">
+                        <img src="img/compañeros/bianka.jpeg" alt="Foto de Bianka Quiquintuña">
+                    </div>
+                    <div class="team-info">
+                        <span class="team-role">Programador · Developer Gachapon</span>
+                        <h3>Bianka Quiquintuña</h3>
+                        <p>Participó en el desarrollo y funcionamiento del sistema de Gachapón.</p>
+                    </div>
+                </article>
+
+                <article class="team-card">
+                    <div class="team-photo-wrap">
+                        <img src="img/compañeros/samuel.jpeg" alt="Foto de Samuel Delgado">
+                    </div>
+                    <div class="team-info">
+                        <span class="team-role">Programador · Developer Gachapon</span>
+                        <h3>Samuel Delgado</h3>
+                        <p>Colaboró en la programación y pruebas del módulo de Gachapón.</p>
+                    </div>
+                </article>
+
+                <article class="team-card">
+                    <div class="team-photo-wrap">
+                        <img src="img/compañeros/carlos.jpeg" alt="Foto de Carlos Ocampo">
+                    </div>
+                    <div class="team-info">
+                        <span class="team-role">Programador · Developer Champions</span>
+                        <h3>Carlos Ocampo</h3>
+                        <p>Trabajó en el desarrollo del módulo de predicciones de Champions.</p>
+                    </div>
+                </article>
+
+                <article class="team-card">
+                    <div class="team-photo-wrap">
+                        <img src="img/compañeros/vidal.jpeg" alt="Foto de Carlos Vidal">
+                    </div>
+                    <div class="team-info">
+                        <span class="team-role">Programador · Developer Champions</span>
+                        <h3>Carlos Vidal</h3>
+                        <p>Colaboró en la programación y lógica del simulador de Champions.</p>
+                    </div>
+                </article>
+
+                <article class="team-card">
+                    <div class="team-photo-wrap">
+                        <img src="img/compañeros/kendry1.jpeg" alt="Foto de Kendry Sellán">
+                    </div>
+                    <div class="team-info">
+                        <span class="team-role">Programador · Developer Champions</span>
+                        <h3>Kendry Sellán</h3>
+                        <p>Participó en el desarrollo del módulo de Champions.</p>
+                    </div>
+                </article>
+
+                <article class="team-card">
+                    <div class="team-photo-wrap">
+                        <img src="img/compañeros/juan.png" alt="Foto de Juan Peña">
+                    </div>
+                    <div class="team-info">
+                        <span class="team-role">Programador · Developer Grammy's</span>
+                        <h3>Juan Peña</h3>
+                        <p>Desarrolló y apoyó la programación del módulo de Latin Grammy.</p>
+                    </div>
+                </article>
+
+                <article class="team-card">
+                    <div class="team-photo-wrap">
+                        <img src="img/compañeros/naomy.jpeg" alt="Foto de Naomi Alarcón">
+                    </div>
+                    <div class="team-info">
+                        <span class="team-role">Programador · Developer Grammy's</span>
+                        <h3>Naomi Alarcón</h3>
+                        <p>Participó en la programación y lógica del módulo de Latin Grammy.</p>
+                    </div>
+                </article>
+
+                <article class="team-card">
+                    <div class="team-photo-wrap">
+                        <img src="img/compañeros/valentina.jpeg" alt="Foto de Valentina Sellán">
+                    </div>
+                    <div class="team-info">
+                        <span class="team-role">Diseñador UI y Analista</span>
+                        <h3>Valentina Sellán</h3>
+                        <p>Apoyó en el diseño de interfaz y análisis del proyecto.</p>
+                    </div>
+                </article>
+
+                <article class="team-card">
+                    <div class="team-photo-wrap">
+                        <img src="img/compañeros/jeremy.jpeg" alt="Foto de Jeremy Cerrufo">
+                    </div>
+                    <div class="team-info">
+                        <span class="team-role">Diseñador UI y Analista</span>
+                        <h3>Jeremy Cerrufo</h3>
+                        <p>Trabajó en el diseño de interfaz y análisis del sistema.</p>
+                    </div>
+                </article>
+
+                <article class="team-card">
+                    <div class="team-photo-wrap">
+                        <img src="img/compañeros/noemi.jpeg" alt="Foto de Noemi Avelino">
+                    </div>
+                    <div class="team-info">
+                        <span class="team-role">Diseñador de BD</span>
+                        <h3>Noemi Avelino</h3>
+                        <p>Participó en el diseño y estructura de la base de datos.</p>
+                    </div>
+                </article>
+
+                <article class="team-card">
+                    <div class="team-photo-wrap">
+                        <img src="img/compañeros/irene.jpeg" alt="Foto de Irene Landin">
+                    </div>
+                    <div class="team-info">
+                        <span class="team-role">Diseñador de BD</span>
+                        <h3>Irene Landin</h3>
+                        <p>Colaboró en el diseño y organización de la base de datos.</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal temporal central para el campeón de Champions -->
+    <div id="championModal" class="champion-modal-backdrop" aria-hidden="true">
+        <div class="champion-modal-card" role="dialog" aria-modal="true" aria-labelledby="championModalTitle">
+            <button type="button" id="championModalClose" class="champion-modal-close" aria-label="Cerrar">✕</button>
+            <span class="champion-modal-badge">CAMPEÓN DEL CUADRO</span>
+            <h3 id="championModalTitle" class="champion-modal-name">—</h3>
+            <p id="championModalSub" class="champion-modal-sub"></p>
+            <div class="champion-modal-progress"><span></span></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
